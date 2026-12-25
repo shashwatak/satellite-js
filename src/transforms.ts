@@ -256,7 +256,8 @@ function topocentric(
 function topocentricToLookAngles(tc: Topocentric): LookAngles {
   const { topS, topE, topZ } = tc;
   const rangeSat = Math.sqrt(topS * topS + topE * topE + topZ * topZ);
-  const El = Math.asin(topZ / rangeSat);
+  // Avoid losing small offsets from the zenith when topZ / rangeSat rounds to 1.
+  const El = rangeSat === 0 ? NaN : Math.atan2(topZ, Math.hypot(topS, topE));
   const Az = Math.atan2(-topE, topS) + pi;
 
   return {
