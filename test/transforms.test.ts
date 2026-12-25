@@ -252,3 +252,18 @@ describe('ECI to geodetic at and near the poles', () => {
     }
   });
 });
+
+describe('ecfToLookAngles near the zenith', () => {
+  const observer = { latitude: 0, longitude: 0, height: 0 };
+  const origin = geodeticToEcf(observer);
+
+  it('resolves a small horizontal offset at orbital altitude', () => {
+    const satellite = { x: origin.x + 400, y: 1e-6, z: 0 };
+    const { elevation } = ecfToLookAngles(observer, satellite);
+    expect(Math.PI / 2 - elevation).toBeCloseTo(2.5e-9, 13);
+  });
+
+  it('keeps elevation undefined at zero range', () => {
+    expect(ecfToLookAngles(observer, origin).elevation).toBeNaN();
+  });
+});
